@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6.3 · Expresiones regulares</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --lavender-mist:#f5f1fb; --cloud-white:#ffffff; --lilac-soft:#cdb9ec; --lilac-deep:#9a78d1;
+    --peach-blush:#ffd9c6; --mint-fog:#bdeee0; --plum-ink:#3d3355; --slate-mauve:#867aa3; --coral-soft:#e98b8b;
+  }
+  * { box-sizing:border-box; }
+  body{ margin:0; min-height:100vh; font-family:'Nunito',sans-serif; color:var(--plum-ink); background:var(--lavender-mist); position:relative; overflow-x:hidden; padding:50px 20px 70px; }
+  .blob{ position:absolute; border-radius:50%; filter:blur(60px); opacity:.55; z-index:0; }
+  .blob.b1{ width:380px;height:380px;top:-120px;left:-100px;background:var(--lilac-soft);}
+  .blob.b2{ width:320px;height:320px;top:60px;right:-110px;background:var(--peach-blush);}
+  .blob.b3{ width:300px;height:300px;bottom:-140px;left:30%;background:var(--mint-fog);}
+  .page{ position:relative; z-index:1; max-width:720px; margin:0 auto; }
+  .badge-wrap{ text-align:center; }
+  .badge{ display:inline-flex; align-items:center; gap:6px; background:var(--cloud-white); border:1px solid #e7defa; color:var(--lilac-deep); font-family:'Quicksand',sans-serif; font-weight:600; font-size:13px; padding:7px 16px; border-radius:999px; margin:0 auto 22px; box-shadow:0 3px 10px rgba(154,120,209,.12);}
+  h1{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:36px; text-align:center; margin:0 0 12px; letter-spacing:-.5px; }
+  .subtitulo{ text-align:center; color:var(--slate-mauve); font-size:15px; max-width:520px; margin:0 auto 34px; line-height:1.6; }
+
+  .card{ background:var(--cloud-white); border-radius:26px; padding:32px; box-shadow:0 20px 45px rgba(154,120,209,.16); border:1px solid #f0eafb; }
+
+  .campo{ margin-bottom:22px; }
+  .campo:last-of-type{ margin-bottom:0; }
+  label{ display:block; font-family:'Quicksand',sans-serif; font-weight:600; font-size:13.5px; margin-bottom:6px; }
+  input{ width:100%; padding:12px 14px; border-radius:14px; border:1.5px solid #e9e2f7; background:#fbf9fe; font-family:'Nunito',sans-serif; font-size:14.5px; color:var(--plum-ink); outline:none; transition:.15s; }
+  input:focus{ border-color:var(--lilac-deep); background:#fff; box-shadow:0 0 0 4px rgba(154,120,209,.14); }
+  input.invalido{ border-color:var(--coral-soft); background:#fdf3f3; }
+  input.valido{ border-color:#8fd6bb; background:#f4fdf9; }
+
+  .patron{ display:inline-block; margin-top:6px; font-family:ui-monospace,'SFMono-Regular',Menlo,monospace; font-size:11.5px; color:var(--lilac-deep); background:#f5f1fb; padding:3px 9px; border-radius:8px; }
+  .estado{ margin-top:6px; font-size:12.5px; font-family:'Quicksand',sans-serif; font-weight:700; min-height:16px; display:flex; align-items:center; gap:6px; }
+  .estado.ok{ color:#2f9e7c; }
+  .estado.error{ color:var(--coral-soft); }
+  .chip{ width:16px; height:16px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:10px; color:#fff; }
+  .chip.ok{ background:#5cc9a2; }
+  .chip.error{ background:var(--coral-soft); }
+
+  .resumen{ margin-top:28px; padding-top:22px; border-top:1px dashed #e9e2f7; display:flex; align-items:center; justify-content:space-between; }
+  .resumen .texto{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:14px; color:var(--plum-ink); }
+  .resumen .sub{ font-size:12px; color:var(--slate-mauve); font-weight:400; }
+  .progreso-pastillas{ display:flex; gap:6px; }
+  .pastilla{ width:26px; height:8px; border-radius:6px; background:#efe8fb; transition:background .25s; }
+  .pastilla.hecha{ background:linear-gradient(135deg,var(--lilac-deep),#c98fd0); }
+
+  button{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:14.5px; border-radius:14px; padding:13px 20px; cursor:pointer; border:none; width:100%; margin-top:22px; color:#fff; background:linear-gradient(135deg,var(--lilac-deep),#c98fd0); box-shadow:0 10px 22px rgba(154,120,209,.35); transition:transform .12s; }
+  button:hover{ transform:translateY(-2px); }
+</style>
+</head>
+<body>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+  <div class="page">
+    <div class="badge-wrap"><span class="badge">🔎 6.3 · Expresiones regulares</span></div>
+    <h1>Validación de Inscripción</h1>
+    <p class="subtitulo">Cada campo se valida en tiempo real con una expresión regular distinta. El patrón esperado se muestra debajo de cada campo.</p>
+
+    <div class="card" id="form">
+
+      <div class="campo">
+        <label>Nombre completo</label>
+        <input type="text" data-regla="nombre" placeholder="Ej: Lia Ramírez">
+        <div><span class="patron">/^[A-Za-z\s]{3,60}$/</span></div>
+        <div class="estado" data-estado="nombre"></div>
+      </div>
+
+      <div class="campo">
+        <label>Cédula</label>
+        <input type="text" data-regla="cedula" placeholder="Ej: 001-1234567-8">
+        <div><span class="patron">/^\d{3}-\d{7}-\d{1}$/</span></div>
+        <div class="estado" data-estado="cedula"></div>
+      </div>
+
+      <div class="campo">
+        <label>Correo electrónico</label>
+        <input type="text" data-regla="email" placeholder="Ej: lia@correo.com">
+        <div><span class="patron">/^[\w.+-]+@[\w-]+\.[a-z]{2,}$/</span></div>
+        <div class="estado" data-estado="email"></div>
+      </div>
+
+      <div class="campo">
+        <label>Teléfono</label>
+        <input type="text" data-regla="telefono" placeholder="Ej: 809-555-1234">
+        <div><span class="patron">/^\d{3}-\d{3}-\d{4}$/</span></div>
+        <div class="estado" data-estado="telefono"></div>
+      </div>
+
+      <div class="campo">
+        <label>Fecha de inscripción</label>
+        <input type="text" data-regla="fecha" placeholder="Ej: 04/07/2026">
+        <div><span class="patron">/^([0-2]\d|3[01])\/(0\d|1[0-2])\/\d{4}$/</span></div>
+        <div class="estado" data-estado="fecha"></div>
+      </div>
+
+      <div class="campo">
+        <label>Código de taller</label>
+        <input type="text" data-regla="taller" placeholder="Ej: JS101">
+        <div><span class="patron">/^[A-Za-z]{2}\d{3}$/</span></div>
+        <div class="estado" data-estado="taller"></div>
+      </div>
+
+      <div class="resumen">
+        <div class="texto">Progreso de validación<div class="sub" id="subProgreso">0 de 6 campos correctos</div></div>
+        <div class="progreso-pastillas" id="pastillas"></div>
+      </div>
+
+      <button onclick="verificarTodo()">Validar formulario completo</button>
+    </div>
+  </div>
+
+<script>
+const reglas = {
+  nombre:   { regex: /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]{3,60}$/, msg: 'Solo letras y espacios.' },
+  cedula:   { regex: /^\d{3}-\d{7}-\d{1}$/, msg: 'Formato: 000-0000000-0.' },
+  email:    { regex: /^[\w.+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}$/, msg: 'Correo no válido.' },
+  telefono: { regex: /^\d{3}-\d{3}-\d{4}$/, msg: 'Formato: 000-000-0000.' },
+  fecha:    { regex: /^(0[1-9]|[12]\d|3[01])\/(0[1-9]|1[0-2])\/\d{4}$/, msg: 'Formato: dd/mm/aaaa.' },
+  taller:   { regex: /^[A-Za-z]{2}\d{3}$/, msg: '2 letras + 3 números (ej: JS101).' }
+};
+
+const estados = {};
+
+document.querySelectorAll('[data-regla]').forEach(input => {
+  input.addEventListener('input', () => validar(input));
+});
+
+function validar(input) {
+  const key = input.dataset.regla;
+  const regla = reglas[key];
+  const estadoDiv = document.querySelector(`[data-estado="${key}"]`);
+  const valor = input.value.trim();
+
+  if (valor === '') {
+    input.classList.remove('invalido','valido');
+    estadoDiv.textContent = ''; estadoDiv.className = 'estado';
+    estados[key] = false;
+  } else if (regla.regex.test(valor)) {
+    input.classList.remove('invalido'); input.classList.add('valido');
+    estadoDiv.innerHTML = '<span class="chip ok">✓</span> Formato correcto';
+    estadoDiv.className = 'estado ok';
+    estados[key] = true;
+  } else {
+    input.classList.remove('valido'); input.classList.add('invalido');
+    estadoDiv.innerHTML = `<span class="chip error">✕</span> ${regla.msg}`;
+    estadoDiv.className = 'estado error';
+    estados[key] = false;
+  }
+  actualizarProgreso();
+}
+
+function actualizarProgreso() {
+  const total = Object.keys(reglas).length;
+  const hechos = Object.values(estados).filter(Boolean).length;
+  document.getElementById('subProgreso').textContent = `${hechos} de ${total} campos correctos`;
+  const cont = document.getElementById('pastillas');
+  cont.innerHTML = '';
+  for (let i = 0; i < total; i++) {
+    const p = document.createElement('div');
+    p.className = 'pastilla' + (i < hechos ? ' hecha' : '');
+    cont.appendChild(p);
+  }
+}
+
+function verificarTodo() {
+  document.querySelectorAll('[data-regla]').forEach(validar);
+}
+
+actualizarProgreso();
+</script>
+</body>
+</html>

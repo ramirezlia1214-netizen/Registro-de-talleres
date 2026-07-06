@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6.4 · Common Gateway Interface (CGI)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --lavender-mist:#f5f1fb; --cloud-white:#ffffff; --lilac-soft:#cdb9ec; --lilac-deep:#9a78d1;
+    --peach-blush:#ffd9c6; --mint-fog:#bdeee0; --plum-ink:#3d3355; --slate-mauve:#867aa3; --coral-soft:#e98b8b;
+  }
+  * { box-sizing:border-box; }
+  body{ margin:0; min-height:100vh; font-family:'Nunito',sans-serif; color:var(--plum-ink); background:var(--lavender-mist); position:relative; overflow-x:hidden; padding:50px 20px 70px; }
+  .blob{ position:absolute; border-radius:50%; filter:blur(60px); opacity:.55; z-index:0; }
+  .blob.b1{ width:380px;height:380px;top:-120px;left:-100px;background:var(--lilac-soft);}
+  .blob.b2{ width:320px;height:320px;top:60px;right:-110px;background:var(--peach-blush);}
+  .blob.b3{ width:300px;height:300px;bottom:-140px;left:30%;background:var(--mint-fog);}
+  .page{ position:relative; z-index:1; max-width:720px; margin:0 auto; }
+  .badge-wrap{ text-align:center; }
+  .badge{ display:inline-flex; align-items:center; gap:6px; background:var(--cloud-white); border:1px solid #e7defa; color:var(--lilac-deep); font-family:'Quicksand',sans-serif; font-weight:600; font-size:13px; padding:7px 16px; border-radius:999px; margin:0 auto 22px; box-shadow:0 3px 10px rgba(154,120,209,.12);}
+  h1{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:36px; text-align:center; margin:0 0 12px; letter-spacing:-.5px; }
+  .subtitulo{ text-align:center; color:var(--slate-mauve); font-size:15px; max-width:520px; margin:0 auto 34px; line-height:1.6; }
+
+  .card{ background:var(--cloud-white); border-radius:26px; padding:32px; box-shadow:0 20px 45px rgba(154,120,209,.16); border:1px solid #f0eafb; }
+  .card h2{ font-family:'Quicksand',sans-serif; font-size:18px; font-weight:600; margin:0 0 20px; }
+  label{ display:block; font-family:'Quicksand',sans-serif; font-weight:600; font-size:13.5px; margin-top:16px; margin-bottom:6px; }
+  input, select{ width:100%; padding:12px 14px; border-radius:14px; border:1.5px solid #e9e2f7; background:#fbf9fe; font-family:'Nunito',sans-serif; font-size:14.5px; color:var(--plum-ink); outline:none; transition:.15s; }
+  input:focus, select:focus{ border-color:var(--lilac-deep); background:#fff; box-shadow:0 0 0 4px rgba(154,120,209,.14); }
+  input.invalido{ border-color:var(--coral-soft); background:#fdf3f3; }
+  small.ayuda{ display:block; margin-top:5px; font-size:12.5px; color:var(--coral-soft); font-weight:700; min-height:15px; }
+  button{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:14.5px; border-radius:14px; padding:13px 20px; cursor:pointer; border:none; width:100%; margin-top:22px; color:#fff; background:linear-gradient(135deg,var(--lilac-deep),#c98fd0); box-shadow:0 10px 22px rgba(154,120,209,.35); transition:transform .12s; }
+  button:hover{ transform:translateY(-2px); }
+
+  /* --- Signature: "recibo" de variables de entorno CGI --- */
+  .recibo-wrap{ margin-top:26px; max-height:0; opacity:0; overflow:hidden; transition:max-height .45s, opacity .35s; }
+  .recibo-wrap.visible{ max-height:520px; opacity:1; }
+  .recibo{ background:repeating-linear-gradient(180deg, #fffef9 0 100%); border-radius:4px 4px 18px 18px; position:relative; box-shadow:0 16px 30px rgba(154,120,209,.16); }
+  .recibo-top{ background:linear-gradient(135deg,var(--lilac-deep),#c98fd0); color:#fff; padding:14px 20px; border-radius:18px 18px 4px 4px; font-family:'Quicksand',sans-serif; font-weight:700; font-size:13px; display:flex; justify-content:space-between; align-items:center; }
+  .recibo-body{ padding:18px 20px; font-family: ui-monospace,'SFMono-Regular',Menlo,monospace; font-size:12px; color:var(--plum-ink); background:#fffefb; border-left:1.5px dashed #e9e2f7; border-right:1.5px dashed #e9e2f7; }
+  .recibo-body .linea{ display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #f2eefa; }
+  .recibo-body .linea b{ color:var(--lilac-deep); font-weight:700; }
+  .recibo-borde-dentado{
+    height:14px;
+    background:
+      radial-gradient(circle at 8px 0, transparent 7px, #fffefb 7px) top left,
+      radial-gradient(circle at 8px 0, transparent 7px, var(--lavender-mist) 8px) top left;
+    background-size: 16px 16px;
+    background-repeat: repeat-x;
+  }
+  .respuesta-html{ margin-top:16px; background:#f4fdf9; border:1.5px solid var(--mint-fog); border-radius:16px; padding:16px 18px; font-size:13.5px; }
+  .respuesta-html .estado-ok{ font-family:'Quicksand',sans-serif; font-weight:700; color:#2f9e7c; margin-bottom:8px; }
+  .respuesta-html ul{ margin:0; padding-left:18px; }
+</style>
+</head>
+<body>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+  <div class="page">
+    <div class="badge-wrap"><span class="badge">🧾 6.4 · Common Gateway Interface (CGI)</span></div>
+    <h1>Registro vía CGI</h1>
+    <p class="subtitulo">Al enviar el formulario verás exactamente las variables de entorno que un servidor con soporte CGI (como Apache) le pasaría a un script externo para procesarlo.</p>
+
+    <div class="card">
+      <h2>Datos del participante</h2>
+
+      <label>Nombre completo</label>
+      <input type="text" id="nombre" placeholder="Ej: Lia Ramírez">
+      <small class="ayuda" id="e-nombre"></small>
+
+      <label>Cédula</label>
+      <input type="text" id="cedula" placeholder="Ej: 001-1234567-8">
+      <small class="ayuda" id="e-cedula"></small>
+
+      <label>Correo electrónico</label>
+      <input type="email" id="email" placeholder="Ej: lia@correo.com">
+      <small class="ayuda" id="e-email"></small>
+
+      <label>Taller</label>
+      <select id="taller">
+        <option value="">-- Selecciona --</option>
+        <option value="JavaScript Avanzado">JavaScript Avanzado</option>
+        <option value="Bases de Datos">Bases de Datos</option>
+        <option value="Diseño Web">Diseño Web</option>
+      </select>
+      <small class="ayuda" id="e-taller"></small>
+
+      <button onclick="enviarCGI()">Enviar al script CGI</button>
+
+      <div class="recibo-wrap" id="reciboWrap">
+        <div class="recibo">
+          <div class="recibo-top"><span>registro.cgi</span><span id="reciboHora"></span></div>
+          <div class="recibo-body">
+            <div class="linea"><span>REQUEST_METHOD</span><b>POST</b></div>
+            <div class="linea"><span>CONTENT_TYPE</span><b>application/x-www-form-urlencoded</b></div>
+            <div class="linea"><span>CONTENT_LENGTH</span><b id="reciboLen">0</b></div>
+            <div class="linea"><span>QUERY_STRING</span><b id="reciboQuery">-</b></div>
+          </div>
+          <div class="recibo-borde-dentado"></div>
+        </div>
+
+        <div class="respuesta-html">
+          <div class="estado-ok">✅ Salida generada por registro.cgi (Content-Type: text/html)</div>
+          <ul id="listaRespuesta"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+function validarCampo(id, regex, msg) {
+  const input = document.getElementById(id);
+  const ayuda = document.getElementById('e-' + id);
+  const valor = input.value.trim();
+  const ok = regex.test(valor);
+  input.classList.toggle('invalido', !ok);
+  ayuda.textContent = ok ? '' : msg;
+  return ok;
+}
+
+function enviarCGI() {
+  const nombre = document.getElementById('nombre').value.trim();
+  const cedula = document.getElementById('cedula').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const taller = document.getElementById('taller').value;
+
+  const okN = validarCampo('nombre', /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]{3,60}$/, 'Nombre inválido.');
+  const okC = validarCampo('cedula', /^\d{3}-?\d{7}-?\d{1}$/, 'Cédula inválida.');
+  const okE = validarCampo('email', /^[\w.+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}$/, 'Correo inválido.');
+
+  const tallerInput = document.getElementById('taller');
+  const okT = !!taller;
+  tallerInput.classList.toggle('invalido', !okT);
+  document.getElementById('e-taller').textContent = okT ? '' : 'Selecciona un taller.';
+
+  if (!(okN && okC && okE && okT)) { document.getElementById('reciboWrap').classList.remove('visible'); return; }
+
+  const queryString = `nombre=${encodeURIComponent(nombre)}&cedula=${encodeURIComponent(cedula)}&email=${encodeURIComponent(email)}&taller=${encodeURIComponent(taller)}`;
+
+  document.getElementById('reciboHora').textContent = new Date().toLocaleTimeString('es-DO');
+  document.getElementById('reciboLen').textContent = queryString.length;
+  document.getElementById('reciboQuery').textContent = queryString.length > 34 ? queryString.slice(0, 34) + '…' : queryString;
+
+  document.getElementById('listaRespuesta').innerHTML = `
+    <li><b>Nombre:</b> ${nombre}</li>
+    <li><b>Cédula:</b> ${cedula}</li>
+    <li><b>Email:</b> ${email}</li>
+    <li><b>Taller:</b> ${taller}</li>
+  `;
+
+  document.getElementById('reciboWrap').classList.add('visible');
+}
+</script>
+</body>
+</html>

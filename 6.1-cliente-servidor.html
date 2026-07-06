@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6.1 · JavaScript en cliente y servidor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --lavender-mist:#f5f1fb; --cloud-white:#ffffff; --lilac-soft:#cdb9ec; --lilac-deep:#9a78d1;
+    --peach-blush:#ffd9c6; --mint-fog:#bdeee0; --plum-ink:#3d3355; --slate-mauve:#867aa3; --coral-soft:#e98b8b;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; font-family:'Nunito',sans-serif; color:var(--plum-ink); background:var(--lavender-mist); position:relative; overflow-x:hidden; padding:50px 20px 70px; }
+  .blob { position:absolute; border-radius:50%; filter:blur(60px); opacity:.55; z-index:0; }
+  .blob.b1{ width:380px;height:380px;top:-120px;left:-100px;background:var(--lilac-soft);}
+  .blob.b2{ width:320px;height:320px;top:60px;right:-110px;background:var(--peach-blush);}
+  .blob.b3{ width:300px;height:300px;bottom:-140px;left:30%;background:var(--mint-fog);}
+  .page{ position:relative; z-index:1; max-width:660px; margin:0 auto; }
+  .badge-wrap{ text-align:center; }
+  .badge{ display:inline-flex; align-items:center; gap:6px; background:var(--cloud-white); border:1px solid #e7defa; color:var(--lilac-deep); font-family:'Quicksand',sans-serif; font-weight:600; font-size:13px; padding:7px 16px; border-radius:999px; margin:0 auto 22px; box-shadow:0 3px 10px rgba(154,120,209,.12);}
+  h1{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:36px; text-align:center; margin:0 0 12px; letter-spacing:-.5px; }
+  .subtitulo{ text-align:center; color:var(--slate-mauve); font-size:15px; max-width:480px; margin:0 auto 34px; line-height:1.6; }
+  .card{ background:var(--cloud-white); border-radius:26px; padding:32px 32px 28px; box-shadow:0 20px 45px rgba(154,120,209,.16); border:1px solid #f0eafb; }
+  .card h2{ font-family:'Quicksand',sans-serif; font-size:18px; font-weight:600; margin:0 0 20px; }
+  label{ display:block; font-family:'Quicksand',sans-serif; font-weight:600; font-size:13.5px; margin-top:16px; margin-bottom:6px; }
+  input, select{ width:100%; padding:12px 14px; border-radius:14px; border:1.5px solid #e9e2f7; background:#fbf9fe; font-family:'Nunito',sans-serif; font-size:14.5px; color:var(--plum-ink); outline:none; transition:.15s; }
+  input::placeholder{ color:#b7addb; }
+  input:focus, select:focus{ border-color:var(--lilac-deep); background:#fff; box-shadow:0 0 0 4px rgba(154,120,209,.14); }
+  input.invalido{ border-color:var(--coral-soft); background:#fdf3f3; }
+  small.ayuda{ display:block; margin-top:5px; font-size:12.5px; color:var(--slate-mauve); min-height:15px; }
+  small.ayuda.error{ color:var(--coral-soft); font-weight:700; }
+  button{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:14.5px; border-radius:14px; padding:13px 20px; cursor:pointer; border:none; width:100%; margin-top:24px; color:#fff; background:linear-gradient(135deg,var(--lilac-deep),#c98fd0); box-shadow:0 10px 22px rgba(154,120,209,.35); transition:transform .12s; }
+  button:hover{ transform:translateY(-2px); }
+  button:disabled{ opacity:.6; cursor:default; transform:none; }
+
+  /* --- Signature: viaje cliente -> servidor --- */
+  .viaje{ margin-top:30px; display:flex; align-items:center; justify-content:space-between; opacity:0; max-height:0; overflow:hidden; transition:opacity .3s, max-height .3s; }
+  .viaje.visible{ opacity:1; max-height:140px; }
+  .nodo{ display:flex; flex-direction:column; align-items:center; gap:8px; font-family:'Quicksand',sans-serif; font-weight:700; font-size:12.5px; color:var(--slate-mauve); }
+  .nodo .icono{ width:52px; height:52px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:22px; background:var(--cloud-white); border:1.5px solid #e9e2f7; }
+  .linea{ flex:1; height:2px; background:repeating-linear-gradient(90deg, #d9c8f5 0 6px, transparent 6px 12px); margin:0 10px; position:relative; }
+  .punto{ position:absolute; top:-4px; left:0; width:10px; height:10px; border-radius:50%; background:var(--lilac-deep); box-shadow:0 0 0 4px rgba(154,120,209,.25); }
+  .etiqueta-peticion{ text-align:center; font-size:11.5px; color:var(--lilac-deep); font-family:'Quicksand',sans-serif; font-weight:700; margin-top:6px; letter-spacing:.5px;}
+
+  .respuesta{ margin-top:18px; max-height:0; opacity:0; overflow:hidden; transition:max-height .4s, opacity .3s; }
+  .respuesta.visible{ max-height:200px; opacity:1; }
+  .respuesta-card{ background:linear-gradient(160deg,#fff,#f3fbf8); border:1.5px solid var(--mint-fog); border-radius:18px; padding:18px 20px; }
+  .respuesta-card .estado{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:13px; color:#2f9e7c; display:flex; align-items:center; gap:6px; }
+  .respuesta-card pre{ margin:10px 0 0; font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-size:12px; color:var(--plum-ink); background:#fbfefd; padding:12px 14px; border-radius:10px; overflow-x:auto; border:1px solid #e6f6f0; }
+
+  table{ width:100%; border-collapse:collapse; margin-top:14px; font-size:13px; }
+  th,td{ text-align:left; padding:9px 8px; border-bottom:1px solid #f0eafb; }
+  th{ font-family:'Quicksand',sans-serif; color:var(--lilac-deep); font-size:12px; text-transform:uppercase; letter-spacing:.5px; }
+  .tabla-wrap{ margin-top:32px; background:var(--cloud-white); border-radius:22px; padding:24px 26px; box-shadow:0 14px 30px rgba(154,120,209,.12); border:1px solid #f0eafb; }
+  .tabla-wrap h3{ font-family:'Quicksand',sans-serif; font-size:16px; margin:0 0 4px; }
+  .tabla-wrap p{ margin:0; font-size:12.5px; color:var(--slate-mauve); }
+  .vacio{ text-align:center; color:#c3b6e5; padding:16px 0; font-size:13px; }
+</style>
+</head>
+<body>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+  <div class="page">
+    <div class="badge-wrap"><span class="badge">🧩 6.1 · JavaScript en cliente y servidor</span></div>
+    <h1>Registro de Talleres</h1>
+    <p class="subtitulo">Este formulario valida los datos en tu navegador (cliente) y luego los envía a un servidor Node.js simulado, que vuelve a procesarlos antes de confirmar el registro.</p>
+
+    <div class="card">
+      <h2>Datos del participante</h2>
+
+      <label for="nombre">Nombre completo</label>
+      <input type="text" id="nombre" placeholder="Ej: Lia Ramírez">
+      <small class="ayuda" id="ayuda-nombre"></small>
+
+      <label for="cedula">Cédula</label>
+      <input type="text" id="cedula" placeholder="Ej: 001-1234567-8">
+      <small class="ayuda" id="ayuda-cedula"></small>
+
+      <label for="email">Correo electrónico</label>
+      <input type="email" id="email" placeholder="Ej: lia@correo.com">
+      <small class="ayuda" id="ayuda-email"></small>
+
+      <label for="telefono">Teléfono</label>
+      <input type="text" id="telefono" placeholder="Ej: 809-555-1234">
+      <small class="ayuda" id="ayuda-telefono"></small>
+
+      <label for="taller">Taller</label>
+      <select id="taller">
+        <option value="">-- Selecciona un taller --</option>
+        <option value="JavaScript Avanzado">JavaScript Avanzado</option>
+        <option value="Bases de Datos">Bases de Datos</option>
+        <option value="Diseño Web">Diseño Web</option>
+        <option value="Ciberseguridad">Ciberseguridad</option>
+      </select>
+      <small class="ayuda" id="ayuda-taller"></small>
+
+      <button id="btnEnviar" onclick="enviar()">Validar y enviar al servidor</button>
+
+      <div class="viaje" id="viaje">
+        <div class="nodo"><div class="icono">💻</div>Cliente</div>
+        <div class="linea"><div class="punto" id="punto"></div></div>
+        <div class="nodo"><div class="icono">🖥️</div>Servidor</div>
+      </div>
+      <div class="etiqueta-peticion" id="etiquetaPeticion"></div>
+
+      <div class="respuesta" id="respuestaWrap">
+        <div class="respuesta-card">
+          <div class="estado">✅ HTTP 201 · Registro procesado</div>
+          <pre id="jsonRespuesta">{}</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabla-wrap">
+      <h3>Participantes confirmados por el servidor</h3>
+      <p>Esta tabla solo se actualiza después de recibir la respuesta simulada del servidor.</p>
+      <table id="tablaRegistros" style="display:none">
+        <thead><tr><th>#</th><th>Nombre</th><th>Cédula</th><th>Taller</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="vacio" id="vacioMsg">Todavía no hay participantes registrados.</div>
+    </div>
+  </div>
+
+<script>
+const registros = [];
+
+function validarCampo(id, regex, msgError) {
+  const input = document.getElementById(id);
+  const ayuda = document.getElementById('ayuda-' + id);
+  const valor = input.value.trim();
+  if (regex.test(valor)) {
+    input.classList.remove('invalido'); ayuda.textContent=''; ayuda.classList.remove('error');
+    return true;
+  } else {
+    input.classList.add('invalido'); ayuda.textContent = msgError; ayuda.classList.add('error');
+    return false;
+  }
+}
+
+function enviar() {
+  const nombre = document.getElementById('nombre').value.trim();
+  const cedula = document.getElementById('cedula').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const telefono = document.getElementById('telefono').value.trim();
+  const taller = document.getElementById('taller').value;
+
+  const okN = validarCampo('nombre', /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]{3,60}$/, 'Mínimo 3 letras.');
+  const okC = validarCampo('cedula', /^\d{3}-?\d{7}-?\d{1}$/, 'Formato: 000-0000000-0.');
+  const okE = validarCampo('email', /^[\w.+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}$/, 'Correo no válido.');
+  const okT = validarCampo('telefono', /^\d{3}-?\d{3}-?\d{4}$/, 'Formato: 000-000-0000.');
+
+  const tallerInput = document.getElementById('taller');
+  const ayudaTaller = document.getElementById('ayuda-taller');
+  let okTaller = !!taller;
+  if (!okTaller) { tallerInput.classList.add('invalido'); ayudaTaller.textContent='Selecciona un taller.'; ayudaTaller.classList.add('error'); }
+  else { tallerInput.classList.remove('invalido'); ayudaTaller.textContent=''; ayudaTaller.classList.remove('error'); }
+
+  if (!(okN && okC && okE && okT && okTaller)) return;
+
+  // Animación: viaje cliente -> servidor
+  const btn = document.getElementById('btnEnviar');
+  btn.disabled = true; btn.textContent = 'Enviando...';
+  document.getElementById('viaje').classList.add('visible');
+  document.getElementById('etiquetaPeticion').textContent = 'POST /api/registro';
+  document.getElementById('respuestaWrap').classList.remove('visible');
+
+  const punto = document.getElementById('punto');
+  punto.style.transition = 'left 0.9s ease';
+  punto.style.left = '0%';
+  requestAnimationFrame(() => { punto.style.left = 'calc(100% - 10px)'; });
+
+  setTimeout(() => {
+    // "Servidor" procesando y respondiendo
+    const nuevo = { nombre, cedula, email, telefono, taller, fecha: new Date().toLocaleString('es-DO') };
+    registros.push(nuevo);
+
+    document.getElementById('jsonRespuesta').textContent = JSON.stringify({
+      ok: true,
+      mensaje: `Participante ${nombre} registrado en "${taller}".`
+    }, null, 2);
+    document.getElementById('respuestaWrap').classList.add('visible');
+
+    renderTabla();
+
+    btn.disabled = false; btn.textContent = 'Validar y enviar al servidor';
+    ['nombre','cedula','email','telefono'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('taller').value = '';
+  }, 950);
+}
+
+function renderTabla() {
+  const tabla = document.getElementById('tablaRegistros');
+  const tbody = tabla.querySelector('tbody');
+  const vacio = document.getElementById('vacioMsg');
+  tbody.innerHTML = '';
+  registros.forEach((r, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i+1}</td><td>${r.nombre}</td><td>${r.cedula}</td><td>${r.taller}</td>`;
+    tbody.appendChild(tr);
+  });
+  tabla.style.display = registros.length ? 'table' : 'none';
+  vacio.style.display = registros.length ? 'none' : 'block';
+}
+</script>
+</body>
+</html>

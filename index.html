@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorio Unidad 6 · Registro de Talleres</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --lavender-mist:#f5f1fb; --cloud-white:#ffffff; --lilac-soft:#cdb9ec; --lilac-deep:#9a78d1;
+    --peach-blush:#ffd9c6; --mint-fog:#bdeee0; --plum-ink:#3d3355; --slate-mauve:#867aa3;
+  }
+  * { box-sizing:border-box; }
+  body{ margin:0; min-height:100vh; font-family:'Nunito',sans-serif; color:var(--plum-ink); background:var(--lavender-mist); position:relative; overflow-x:hidden; padding:60px 20px 80px; }
+  .blob{ position:absolute; border-radius:50%; filter:blur(60px); opacity:.55; z-index:0; }
+  .blob.b1{ width:380px;height:380px;top:-120px;left:-100px;background:var(--lilac-soft);}
+  .blob.b2{ width:320px;height:320px;top:60px;right:-110px;background:var(--peach-blush);}
+  .blob.b3{ width:300px;height:300px;bottom:-140px;left:30%;background:var(--mint-fog);}
+  .page{ position:relative; z-index:1; max-width:760px; margin:0 auto; }
+  .badge{ display:inline-flex; align-items:center; gap:6px; background:var(--cloud-white); border:1px solid #e7defa; color:var(--lilac-deep); font-family:'Quicksand',sans-serif; font-weight:600; font-size:13px; padding:7px 16px; border-radius:999px; box-shadow:0 3px 10px rgba(154,120,209,.12);}
+  .badge-wrap{ text-align:center; margin-bottom:22px; }
+  h1{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:38px; text-align:center; margin:0 0 12px; letter-spacing:-.5px; }
+  .subtitulo{ text-align:center; color:var(--slate-mauve); font-size:15px; max-width:480px; margin:0 auto 40px; line-height:1.6; }
+
+  .lista{ display:flex; flex-direction:column; gap:14px; }
+  a.tarjeta{ display:flex; align-items:center; gap:16px; text-decoration:none; color:var(--plum-ink); background:var(--cloud-white); border:1px solid #f0eafb; border-radius:20px; padding:18px 22px; box-shadow:0 14px 30px rgba(154,120,209,.12); transition:transform .15s, box-shadow .15s; }
+  a.tarjeta:hover{ transform:translateY(-3px); box-shadow:0 20px 40px rgba(154,120,209,.2); }
+  .num-circulo{ width:46px; height:46px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-family:'Quicksand',sans-serif; font-weight:700; font-size:15px; color:#fff; background:linear-gradient(135deg,var(--lilac-deep),#c98fd0); }
+  .tarjeta-texto .titulo{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:15.5px; }
+  .tarjeta-texto .desc{ font-size:12.5px; color:var(--slate-mauve); margin-top:2px; }
+</style>
+</head>
+<body>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+  <div class="page">
+    <div class="badge-wrap"><span class="badge">🌸 Laboratorio Unidad 6</span></div>
+    <h1>Registro de Talleres</h1>
+    <p class="subtitulo">Las 6 actividades del laboratorio con una misma identidad visual. Haz clic en cualquiera para abrirla.</p>
+
+    <div class="lista">
+      <a class="tarjeta" href="6.1-cliente-servidor.html">
+        <div class="num-circulo">6.1</div>
+        <div class="tarjeta-texto"><div class="titulo">JavaScript en cliente y servidor</div><div class="desc">Formulario con validación y simulación de servidor Node.js</div></div>
+      </a>
+      <a class="tarjeta" href="6.2-objetos-dom.html">
+        <div class="num-circulo">6.2</div>
+        <div class="tarjeta-texto"><div class="titulo">Objetos, arreglos y DOM</div><div class="desc">Panel de talleres con tarjetas y anillos de cupo</div></div>
+      </a>
+      <a class="tarjeta" href="6.3-regex.html">
+        <div class="num-circulo">6.3</div>
+        <div class="tarjeta-texto"><div class="titulo">Expresiones regulares</div><div class="desc">Validación en vivo con patrones visibles</div></div>
+      </a>
+      <a class="tarjeta" href="6.4-cgi.html">
+        <div class="num-circulo">6.4</div>
+        <div class="tarjeta-texto"><div class="titulo">Common Gateway Interface (CGI)</div><div class="desc">Recibo con variables de entorno simuladas</div></div>
+      </a>
+      <a class="tarjeta" href="6.5-applet-moderno.html">
+        <div class="num-circulo">6.5</div>
+        <div class="tarjeta-texto"><div class="titulo">Applets de Java → versión moderna</div><div class="desc">Panel de ocupación con HTML5 y comparación</div></div>
+      </a>
+      <a class="tarjeta" href="6.6-jsp.html">
+        <div class="num-circulo">6.6</div>
+        <div class="tarjeta-texto"><div class="titulo">Java Server Pages (JSP)</div><div class="desc">Credencial de participante generada dinámicamente</div></div>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

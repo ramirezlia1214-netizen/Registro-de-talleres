@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6.2 · Objetos, arreglos y DOM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --lavender-mist:#f5f1fb; --cloud-white:#ffffff; --lilac-soft:#cdb9ec; --lilac-deep:#9a78d1;
+    --peach-blush:#ffd9c6; --mint-fog:#bdeee0; --plum-ink:#3d3355; --slate-mauve:#867aa3; --coral-soft:#e98b8b;
+  }
+  * { box-sizing:border-box; }
+  body{ margin:0; min-height:100vh; font-family:'Nunito',sans-serif; color:var(--plum-ink); background:var(--lavender-mist); position:relative; overflow-x:hidden; padding:50px 20px 70px; }
+  .blob{ position:absolute; border-radius:50%; filter:blur(60px); opacity:.55; z-index:0; }
+  .blob.b1{ width:380px;height:380px;top:-120px;left:-100px;background:var(--lilac-soft);}
+  .blob.b2{ width:320px;height:320px;top:60px;right:-110px;background:var(--peach-blush);}
+  .blob.b3{ width:300px;height:300px;bottom:-140px;left:30%;background:var(--mint-fog);}
+  .page{ position:relative; z-index:1; max-width:920px; margin:0 auto; }
+  .badge-wrap{ text-align:center; }
+  .badge{ display:inline-flex; align-items:center; gap:6px; background:var(--cloud-white); border:1px solid #e7defa; color:var(--lilac-deep); font-family:'Quicksand',sans-serif; font-weight:600; font-size:13px; padding:7px 16px; border-radius:999px; margin:0 auto 22px; box-shadow:0 3px 10px rgba(154,120,209,.12);}
+  h1{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:36px; text-align:center; margin:0 0 12px; letter-spacing:-.5px; }
+  .subtitulo{ text-align:center; color:var(--slate-mauve); font-size:15px; max-width:560px; margin:0 auto 34px; line-height:1.6; }
+
+  .grid-talleres{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px; margin-bottom:34px; }
+  .taller-card{ background:var(--cloud-white); border-radius:22px; padding:22px; box-shadow:0 16px 32px rgba(154,120,209,.14); border:1px solid #f0eafb; cursor:pointer; transition:transform .15s, box-shadow .15s; position:relative; }
+  .taller-card:hover{ transform:translateY(-3px); box-shadow:0 20px 40px rgba(154,120,209,.2); }
+  .taller-card.activo{ border-color:var(--lilac-deep); box-shadow:0 0 0 3px rgba(154,120,209,.18); }
+  .taller-top{ display:flex; align-items:center; gap:14px; }
+  .anillo{ width:56px; height:56px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-family:'Quicksand',sans-serif; font-weight:700; font-size:13px; color:var(--plum-ink); background:conic-gradient(var(--lilac-deep) calc(var(--pct)*1%), #efe8fb 0); position:relative; }
+  .anillo::before{ content:""; position:absolute; inset:5px; border-radius:50%; background:var(--cloud-white); }
+  .anillo span{ position:relative; z-index:1; }
+  .taller-nombre{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:15.5px; }
+  .taller-cupo{ font-size:12px; color:var(--slate-mauve); margin-top:2px; }
+  .lista-mini{ list-style:none; padding:0; margin:16px 0 0; max-height:110px; overflow-y:auto; }
+  .lista-mini li{ font-size:12.5px; padding:6px 0; border-top:1px solid #f3eefb; color:var(--plum-ink); }
+  .lista-mini li:first-child{ border-top:none; }
+  .lista-mini .vacio{ color:#c3b6e5; font-style:italic; }
+
+  .panel-agregar{ background:var(--cloud-white); border-radius:26px; padding:30px 32px; box-shadow:0 20px 45px rgba(154,120,209,.16); border:1px solid #f0eafb; }
+  .panel-agregar h2{ font-family:'Quicksand',sans-serif; font-size:18px; margin:0 0 4px; }
+  .panel-agregar p.hint{ font-size:12.5px; color:var(--slate-mauve); margin:0 0 18px; }
+  .fila-input{ display:flex; gap:12px; }
+  input{ flex:1; padding:12px 14px; border-radius:14px; border:1.5px solid #e9e2f7; background:#fbf9fe; font-family:'Nunito',sans-serif; font-size:14.5px; color:var(--plum-ink); outline:none; transition:.15s; }
+  input:focus{ border-color:var(--lilac-deep); background:#fff; box-shadow:0 0 0 4px rgba(154,120,209,.14); }
+  button{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:14px; border-radius:14px; padding:12px 22px; cursor:pointer; border:none; color:#fff; background:linear-gradient(135deg,var(--lilac-deep),#c98fd0); box-shadow:0 10px 22px rgba(154,120,209,.3); transition:transform .12s; white-space:nowrap; }
+  button:hover{ transform:translateY(-2px); }
+  button.secundario{ background:#fff; color:var(--slate-mauve); border:1.5px solid #e9e2f7; box-shadow:none; margin-left:8px; }
+  .msg{ margin-top:12px; font-size:13px; font-family:'Quicksand',sans-serif; font-weight:600; min-height:16px; }
+  .msg.error{ color:var(--coral-soft); }
+  .msg.ok{ color:#2f9e7c; }
+</style>
+</head>
+<body>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+  <div class="page">
+    <div class="badge-wrap"><span class="badge">🧠 6.2 · Objetos, arreglos, eventos y DOM</span></div>
+    <h1>Panel de Talleres</h1>
+    <p class="subtitulo">Cada taller es un objeto con su propio arreglo de participantes y métodos propios. Haz clic en una tarjeta para seleccionarla y luego agrega participantes: la lista y el anillo de cupo se actualizan manipulando el DOM.</p>
+
+    <div class="grid-talleres" id="gridTalleres"></div>
+
+    <div class="panel-agregar">
+      <h2 id="tituloSeleccion">Agregar participante</h2>
+      <p class="hint" id="hintSeleccion">Selecciona un taller arriba para habilitar el registro.</p>
+      <div class="fila-input">
+        <input type="text" id="nombreParticipante" placeholder="Nombre del participante" disabled>
+        <button id="btnAgregar" onclick="agregar()" disabled>Agregar</button>
+        <button class="secundario" id="btnQuitar" onclick="quitarUltimo()" disabled>Quitar último</button>
+      </div>
+      <div class="msg" id="msg"></div>
+    </div>
+  </div>
+
+<script>
+// --- Objetos: cada taller con su arreglo interno de participantes ---
+function Taller(nombre, cupoMaximo, emoji) {
+  this.nombre = nombre;
+  this.cupoMaximo = cupoMaximo;
+  this.emoji = emoji;
+  this.participantes = [];
+  this.tieneCupo = function () { return this.participantes.length < this.cupoMaximo; };
+  this.agregarParticipante = function (nombreP) {
+    if (!this.tieneCupo()) return false;
+    this.participantes.push({ nombre: nombreP, hora: new Date().toLocaleTimeString('es-DO') });
+    return true;
+  };
+  this.quitarUltimo = function () { return this.participantes.pop(); };
+}
+
+const talleres = [
+  new Taller('JavaScript Avanzado', 5, '🟣'),
+  new Taller('Bases de Datos', 4, '🍑'),
+  new Taller('Diseño Web', 6, '🌿'),
+  new Taller('Ciberseguridad', 3, '🌙'),
+];
+
+let seleccionIndex = null;
+const grid = document.getElementById('gridTalleres');
+const nombreInput = document.getElementById('nombreParticipante');
+const btnAgregar = document.getElementById('btnAgregar');
+const btnQuitar = document.getElementById('btnQuitar');
+const msg = document.getElementById('msg');
+
+function renderGrid() {
+  grid.innerHTML = '';
+  talleres.forEach((t, i) => {
+    const pct = Math.round((t.participantes.length / t.cupoMaximo) * 100);
+    const card = document.createElement('div');
+    card.className = 'taller-card' + (seleccionIndex === i ? ' activo' : '');
+    card.onclick = () => seleccionar(i);
+
+    const listaHtml = t.participantes.length
+      ? t.participantes.map((p, idx) => `<li>${idx + 1}. ${p.nombre} <span style="color:#c3b6e5">· ${p.hora}</span></li>`).join('')
+      : `<li class="vacio">Sin participantes todavía</li>`;
+
+    card.innerHTML = `
+      <div class="taller-top">
+        <div class="anillo" style="--pct:${pct}"><span>${t.emoji}</span></div>
+        <div>
+          <div class="taller-nombre">${t.nombre}</div>
+          <div class="taller-cupo">${t.participantes.length} / ${t.cupoMaximo} cupos · ${pct}%</div>
+        </div>
+      </div>
+      <ul class="lista-mini">${listaHtml}</ul>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function seleccionar(i) {
+  seleccionIndex = i;
+  const t = talleres[i];
+  document.getElementById('tituloSeleccion').textContent = `Agregar participante · ${t.nombre}`;
+  document.getElementById('hintSeleccion').textContent = `${t.cupoMaximo - t.participantes.length} cupos disponibles en este taller.`;
+  nombreInput.disabled = false;
+  btnAgregar.disabled = false;
+  btnQuitar.disabled = false;
+  msg.textContent = '';
+  renderGrid();
+}
+
+function agregar() {
+  if (seleccionIndex === null) return;
+  const t = talleres[seleccionIndex];
+  const nombre = nombreInput.value.trim();
+  if (nombre.length < 3) { msg.textContent = 'Escribe un nombre válido (mínimo 3 letras).'; msg.className = 'msg error'; return; }
+  if (!t.agregarParticipante(nombre)) { msg.textContent = `"${t.nombre}" ya no tiene cupos disponibles.`; msg.className = 'msg error'; return; }
+  nombreInput.value = '';
+  msg.textContent = `${nombre} agregado a ${t.nombre}.`;
+  msg.className = 'msg ok';
+  seleccionar(seleccionIndex);
+}
+
+function quitarUltimo() {
+  if (seleccionIndex === null) return;
+  const t = talleres[seleccionIndex];
+  const quitado = t.quitarUltimo();
+  msg.textContent = quitado ? `Se quitó a ${quitado.nombre}.` : 'No hay participantes que quitar.';
+  msg.className = quitado ? 'msg ok' : 'msg error';
+  seleccionar(seleccionIndex);
+}
+
+nombreInput.addEventListener('keypress', e => { if (e.key === 'Enter') agregar(); });
+
+renderGrid();
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6.5 · Applets de Java → versión moderna</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --lavender-mist:#f5f1fb; --cloud-white:#ffffff; --lilac-soft:#cdb9ec; --lilac-deep:#9a78d1;
+    --peach-blush:#ffd9c6; --mint-fog:#bdeee0; --plum-ink:#3d3355; --slate-mauve:#867aa3; --coral-soft:#e98b8b;
+  }
+  * { box-sizing:border-box; }
+  body{ margin:0; min-height:100vh; font-family:'Nunito',sans-serif; color:var(--plum-ink); background:var(--lavender-mist); position:relative; overflow-x:hidden; padding:50px 20px 70px; }
+  .blob{ position:absolute; border-radius:50%; filter:blur(60px); opacity:.55; z-index:0; }
+  .blob.b1{ width:380px;height:380px;top:-120px;left:-100px;background:var(--lilac-soft);}
+  .blob.b2{ width:320px;height:320px;top:60px;right:-110px;background:var(--peach-blush);}
+  .blob.b3{ width:300px;height:300px;bottom:-140px;left:30%;background:var(--mint-fog);}
+  .page{ position:relative; z-index:1; max-width:720px; margin:0 auto; }
+  .badge-wrap{ text-align:center; }
+  .badge{ display:inline-flex; align-items:center; gap:6px; background:var(--cloud-white); border:1px solid #e7defa; color:var(--lilac-deep); font-family:'Quicksand',sans-serif; font-weight:600; font-size:13px; padding:7px 16px; border-radius:999px; margin:0 auto 22px; box-shadow:0 3px 10px rgba(154,120,209,.12);}
+  h1{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:36px; text-align:center; margin:0 0 12px; letter-spacing:-.5px; }
+  .subtitulo{ text-align:center; color:var(--slate-mauve); font-size:15px; max-width:540px; margin:0 auto 30px; line-height:1.6; }
+
+  .comparacion{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:28px; }
+  .comp-card{ border-radius:18px; padding:16px 18px; font-size:12.5px; line-height:1.5; }
+  .comp-card.antes{ background:#f3eef0; color:#8b7d84; border:1.5px dashed #ddceD3; }
+  .comp-card.ahora{ background:linear-gradient(160deg,#fff,#f3fbf8); border:1.5px solid var(--mint-fog); color:var(--plum-ink); }
+  .comp-card .titulo{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:13px; margin-bottom:6px; display:block; }
+
+  .card{ background:var(--cloud-white); border-radius:26px; padding:30px; box-shadow:0 20px 45px rgba(154,120,209,.16); border:1px solid #f0eafb; }
+  .card h2{ font-family:'Quicksand',sans-serif; font-size:17px; font-weight:600; margin:0 0 20px; }
+
+  .fila-taller{ margin-bottom:18px; }
+  .fila-taller:last-child{ margin-bottom:0; }
+  .fila-taller-top{ display:flex; justify-content:space-between; align-items:center; font-family:'Quicksand',sans-serif; font-weight:600; font-size:13.5px; margin-bottom:6px; }
+  .fila-taller-top .num{ color:var(--slate-mauve); font-weight:400; font-size:12px; }
+  .barra-fondo{ height:16px; background:#f1ebfa; border-radius:10px; overflow:hidden; }
+  .barra-relleno{ height:100%; border-radius:10px; transition:width .4s ease, background .4s ease; }
+
+  .botones{ display:flex; gap:10px; margin-top:24px; flex-wrap:wrap; }
+  button{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:12.5px; border-radius:12px; padding:9px 14px; cursor:pointer; border:1.5px solid #e9e2f7; background:#fff; color:var(--lilac-deep); transition:.15s; }
+  button:hover{ background:#f7f3fd; transform:translateY(-1px); }
+
+  .leyenda{ margin-top:22px; display:flex; gap:16px; font-size:12px; color:var(--slate-mauve); flex-wrap:wrap; }
+  .leyenda span{ display:flex; align-items:center; gap:6px; }
+  .pt{ width:10px;height:10px;border-radius:50%; }
+</style>
+</head>
+<body>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+  <div class="page">
+    <div class="badge-wrap"><span class="badge">🎨 6.5 · Applets de Java → versión moderna</span></div>
+    <h1>Panel de Ocupación</h1>
+    <p class="subtitulo">Antes, un panel gráfico como este habría requerido un Applet de Java. Hoy se logra con HTML5, CSS y JavaScript, sin ningún plugin.</p>
+
+    <div class="comparacion">
+      <div class="comp-card antes">
+        <span class="titulo">☕ Antes: Applet de Java</span>
+        Requería el plugin JRE/NPAPI instalado en el navegador. Los navegadores actuales ya no lo soportan; Oracle lo retiró desde Java 11.
+      </div>
+      <div class="comp-card ahora">
+        <span class="titulo">🌸 Ahora: HTML5 + CSS + JS</span>
+        Corre nativo en cualquier navegador, sin instalar nada, y se actualiza al instante con solo manipular el DOM.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Ocupación de cupos por taller</h2>
+      <div id="listaTalleres"></div>
+
+      <div class="botones" id="botones"></div>
+
+      <div class="leyenda">
+        <span><span class="pt" style="background:#8fd6bb"></span> Disponible</span>
+        <span><span class="pt" style="background:#f3c98a"></span> Casi lleno</span>
+        <span><span class="pt" style="background:var(--coral-soft)"></span> Cupo agotado</span>
+      </div>
+    </div>
+  </div>
+
+<script>
+const talleres = [
+  { nombre:'JavaScript Avanzado', inscritos:2, cupo:5 },
+  { nombre:'Bases de Datos', inscritos:3, cupo:4 },
+  { nombre:'Diseño Web', inscritos:1, cupo:6 },
+  { nombre:'Ciberseguridad', inscritos:2, cupo:3 },
+];
+
+function color(pct){
+  if (pct >= 1) return 'var(--coral-soft)';
+  if (pct >= 0.7) return '#f3c98a';
+  return '#8fd6bb';
+}
+
+function render(){
+  const cont = document.getElementById('listaTalleres');
+  cont.innerHTML = '';
+  talleres.forEach((t) => {
+    const pct = t.inscritos / t.cupo;
+    const fila = document.createElement('div');
+    fila.className = 'fila-taller';
+    fila.innerHTML = `
+      <div class="fila-taller-top">
+        <span>${t.nombre}</span>
+        <span class="num">${t.inscritos} / ${t.cupo}</span>
+      </div>
+      <div class="barra-fondo">
+        <div class="barra-relleno" style="width:${Math.min(pct,1)*100}%; background:${color(pct)}"></div>
+      </div>
+    `;
+    cont.appendChild(fila);
+  });
+}
+
+function crearBotones(){
+  const cont = document.getElementById('botones');
+  cont.innerHTML = '';
+  talleres.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.textContent = `+1 en ${t.nombre}`;
+    b.onclick = () => inscribir(i);
+    cont.appendChild(b);
+  });
+}
+
+function inscribir(i){
+  const t = talleres[i];
+  if (t.inscritos < t.cupo) t.inscritos++;
+  render();
+}
+
+crearBotones();
+render();
+</script>
+</body>
+</html>
